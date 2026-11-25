@@ -137,6 +137,32 @@ test('home page loads and shows unlocked levels from this browser', async (t) =>
   await finish(t, run, 'home');
 });
 
+// the theme picker, top right on every page (Jason, 2026-11-25); Source lives in the footer only
+for (const setup of [DESKTOP, PHONE]) test(`theme picker: Auto, Light, Dark, kept between pages (${setup.name})`, async (t) => {
+  const run = await open('/', setup);
+  const { page } = run;
+  assert.equal(await page.$$eval('.site-nav a', (a) => a.filter((x) => /Source/.test(x.textContent)).length), 0, 'no Source in the top menu');
+  assert.equal(await page.getAttribute('.theme-pick [data-theme="auto"]', 'aria-pressed'), 'true', 'Auto by default');
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const start = await paper();
+  const other = setup.colorScheme === 'dark' ? 'light' : 'dark';
+  await page.click(`.theme-pick [data-theme="${other}"]`);
+  assert.equal(await page.getAttribute('html', 'data-theme'), other);
+  assert.notEqual(await paper(), start, 'the colours change');
+  await page.goto(BASE + '/games/wheel/?preview');
+  assert.equal(await page.getAttribute('html', 'data-theme'), other, 'the choice carries to the next page');
+  assert.equal(await page.getAttribute(`.theme-pick [data-theme="${other}"]`, 'aria-pressed'), 'true');
+  const pick = await page.$eval('.theme-pick', (g) => g.getBoundingClientRect().toJSON());
+  const bar = await page.$eval('.site-bar', (b) => b.getBoundingClientRect().toJSON());
+  assert.ok(pick.right > bar.right - 4 && pick.top < bar.top + 40, `the picker sits top right (${Math.round(pick.right)}, ${Math.round(pick.top)})`);
+  await noSidewaysScroll(page, `theme-${setup.name}`);
+  await axeCheck(page, `theme-${setup.name}`);
+  await page.screenshot({ path: join(OUT, `theme-${setup.name}.png`) });
+  await page.click('.theme-pick [data-theme="auto"]');
+  assert.equal(await page.getAttribute('html', 'data-theme'), null, 'Auto follows the device again');
+  await finish(t, run, `theme-${setup.name}`);
+});
+
 // ---------- Game 1 ----------
 for (const setup of [DESKTOP, PHONE]) {
   test(`Rising Pool: a whole table at ${setup.name}`, { timeout: 120_000 }, async (t) => {

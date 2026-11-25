@@ -8,7 +8,7 @@ Educational social dilemma games. Jason Lee Lasky directs the design and does no
 - **Commits:** author `Jason Lee Lasky <56460062+hubwaynet@users.noreply.github.com>`, with a `Co-authored-by:` trailer naming the agent. See CONTRIBUTING.md.
 - **Spelling:** Australian English in player-facing copy.
 - **Design decisions** go in `docs/design/<game>.md`, with the date and who decided. Simulation findings go there too.
-- **Site bar:** Home is a house icon, with the word kept for screen readers (Jason, 2026-11-10). The bar is repeated in every page, including `games/_template/`.
+- **Site bar:** Home is a house icon, with the word kept for screen readers (Jason, 2026-11-10). The bar is repeated in every page, including `games/_template/`. Source is in the footer, not the bar; a theme picker (Auto, Light, Dark; `src/ui/theme.js`, loaded in each page's head, kept as `trunk.theme`) sits at its top right (Jason, 2026-11-25).
 
 ## Architecture
 

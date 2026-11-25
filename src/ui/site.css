@@ -137,3 +137,18 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin
 .roadmap-links { margin: 0; }
 .roadmap-card { margin-top: 18px; }
 .roadmap-card .roadmap-h { margin-top: 0; }
+
+/* Theme picker, top right of the site bar (Jason, 2026-11-25; src/ui/theme.js). The chosen one is filled, not only coloured. */
+.site-nav { margin-left: auto; }
+.theme-pick { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.theme-pick button { display: inline-grid; place-items: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.theme-pick button svg { width: 17px; height: 17px; }
+.theme-pick button:hover { color: var(--ink); }
+.theme-pick button:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+.theme-pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+@media (max-width: 720px) {
+  .site-bar .wordmark { order: 1; }
+  .site-bar .theme-pick { order: 2; }
+  .site-bar .site-nav { order: 3; flex-basis: 100%; margin-left: 0; }
+}

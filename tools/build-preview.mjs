@@ -21,6 +21,8 @@ const title = pick(/<title>[\s\S]*?<\/title>/);
 const fitMeta = pick(/<meta name="claude:viewport-fit-sides"[^>]*>/);
 const fonts = (page.match(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/g) || []).join('\n');
 const cssHrefs = [...page.matchAll(/<link rel="stylesheet" href="(\.\.\/[^"]+\.css)">/g)].map((m) => m[1]);
+const headJs = await Promise.all([...page.matchAll(/<script src="(\.\.\/[^"]+\.js)"><\/script>/g)]
+  .map((m) => readFile(resolve(dirname(pagePath), m[1]), 'utf8')));
 const css = (await Promise.all(cssHrefs.map((h) => readFile(resolve(dirname(pagePath), h), 'utf8')))).join('\n');
 // Links between pages are relative in the repo; in a standalone preview point them at the live site.
 const SITE = 'https://hubwaynet.github.io/trunk-of-commons/';
@@ -37,7 +39,7 @@ const js = bundled.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const flag = unlocked ? '<script>globalThis.TRUNK_PREVIEW = true;</script>\n' : '';
 const viewport = pick(/<meta name="viewport"[^>]*>/);
 // A whole document (claude.ai artifacts must read as HTML from the first line).
-const out = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n${viewport}\n${title}\n${fitMeta}\n${fonts}\n<style>\n${css}\n</style>\n</head>\n<body>\n${body}\n${flag}<script>\n${js}\n</script>\n</body>\n</html>\n`;
+const out = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n${viewport}\n${title}\n${fitMeta}\n${fonts}\n<style>\n${css}\n</style>\n${headJs.map((j) => `<script>\n${j}\n</script>\n`).join('')}</head>\n<body>\n${body}\n${flag}<script>\n${js}\n</script>\n</body>\n</html>\n`;
 await mkdir(join(root, 'dist'), { recursive: true });
 const outPath = join(root, 'dist', `${game}.html`);
 await writeFile(outPath, out);
